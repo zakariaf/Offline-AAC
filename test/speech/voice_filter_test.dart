@@ -223,4 +223,53 @@ void main() {
       expect(offeredVoices(<String, String>{'not': 'a list'}), isEmpty);
     });
   });
+
+  group('iOS novelty voices are dropped', () {
+    // An iOS voice map the way the plugin sends it: no network_required key,
+    // and a stable identifier whose prefix is the real-vs-novelty tell.
+    Map<Object?, Object?> iosVoice(String name, String identifier) =>
+        <Object?, Object?>{
+          'name': name,
+          'locale': 'en-US',
+          'identifier': identifier,
+        };
+
+    test('tryParseVoice keeps the identifier; absent becomes empty', () {
+      final v = tryParseVoice(
+        iosVoice('Samantha', 'com.apple.voice.compact.en-US.Samantha'),
+      );
+      expect(v!.identifier, 'com.apple.voice.compact.en-US.Samantha');
+      // Android omits the key entirely.
+      expect(tryParseVoice(androidVoice('a', 'en-US'))!.identifier, '');
+    });
+
+    test('isNovelty matches only the legacy synthesis prefix', () {
+      Voice v(String id) => Voice(
+        name: 'n',
+        locale: 'en-US',
+        networkRequired: false,
+        features: const <String>{},
+        identifier: id,
+      );
+      expect(isNovelty(v('com.apple.speech.synthesis.voice.Trinoids')), isTrue);
+      expect(isNovelty(v('com.apple.speech.synthesis.voice.Zarvox')), isTrue);
+      expect(isNovelty(v('com.apple.voice.compact.en-US.Samantha')), isFalse);
+      expect(isNovelty(v('com.apple.ttsbundle.Daniel-compact')), isFalse);
+      expect(isNovelty(v('')), isFalse); // Android has no identifier
+    });
+
+    test('offeredVoices drops novelty, keeps real English voices', () {
+      final raw = <Object?>[
+        iosVoice('Samantha', 'com.apple.voice.compact.en-US.Samantha'),
+        iosVoice('Daniel', 'com.apple.voice.compact.en-GB.Daniel'),
+        iosVoice('Trinoids', 'com.apple.speech.synthesis.voice.Trinoids'),
+        iosVoice('Zarvox', 'com.apple.speech.synthesis.voice.Zarvox'),
+        iosVoice('Bahh', 'com.apple.speech.synthesis.voice.Bahh'),
+      ];
+      expect(
+        offeredVoices(raw).map((v) => v.name),
+        <String>['Samantha', 'Daniel'],
+      );
+    });
+  });
 }

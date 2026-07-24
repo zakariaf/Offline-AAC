@@ -25,6 +25,7 @@ final class Voice {
     required this.locale,
     required this.networkRequired,
     required this.features,
+    this.identifier = '',
   });
 
   /// The engine's id for this voice. What `setVoice` is keyed on.
@@ -32,6 +33,12 @@ final class Voice {
 
   /// e.g. `en-US`.
   final String locale;
+
+  /// The platform's stable voice identifier (iOS only; empty on Android and in
+  /// tests). iOS reports it, and its prefix distinguishes the real
+  /// `com.apple.voice.*` voices from the legacy `com.apple.speech.synthesis.*`
+  /// novelty voices (Trinoids, Zarvox…) that the picker filters out.
+  final String identifier;
 
   /// True when synthesis needs the network. Reed has no INTERNET permission,
   /// so such a voice can only ever produce silence.

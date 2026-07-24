@@ -45,13 +45,31 @@ Voice? tryParseVoice(Object? raw) {
       ? f.split('\t').where((s) => s.isNotEmpty).toSet()
       : const <String>{};
 
+  // iOS reports a stable identifier; Android omits it. Its prefix is what
+  // separates real voices from the legacy novelty ones (see [isNovelty]).
+  final Object? id = raw['identifier'];
+  final identifier = id is String ? id : '';
+
   return Voice(
     name: name,
     locale: locale,
     networkRequired: networkRequired,
     features: features,
+    identifier: identifier,
   );
 }
+
+/// The iOS legacy "novelty" voices — Trinoids, Zarvox, Bahh, Superstar, Bells,
+/// Organ, Bad News… — are joke/sound-effect voices, not real speech. They all
+/// carry the legacy `com.apple.speech.synthesis.voice.` identifier prefix, while
+/// every real voice is `com.apple.voice.*` / `com.apple.ttsbundle.*`. Reed hides
+/// them: an adult AAC user choosing a voice should not wade through Zarvox.
+///
+/// Keyed on the identifier, not a name blocklist: the novelty set grows across
+/// iOS versions but the prefix is stable, and Android (no such identifier) is
+/// unaffected — `isNovelty` is always false there.
+bool isNovelty(Voice v) =>
+    v.identifier.startsWith('com.apple.speech.synthesis.voice.');
 
 /// Every voice that can speak with no network and is fully installed.
 ///
@@ -86,12 +104,16 @@ List<Voice> offlineSafeVoices(Object? raw) {
 bool isEnglish(Voice v) =>
     v.locale.split(RegExp('[-_]')).first.toLowerCase() == 'en';
 
-/// The voices Reed actually offers in the picker: offline-safe AND English.
+/// The voices Reed actually offers in the picker: offline-safe, English, and
+/// not an iOS novelty voice.
 ///
 /// A device — the iOS Simulator especially — reports voices in dozens of
 /// languages the user did not come for; showing only English is decluttering,
-/// not a limit on choice (every English voice stays, with pitch control). If
-/// Reed ever ships more UI languages this becomes device-language-driven rather
-/// than hard-coded; until then, English-first.
-List<Voice> offeredVoices(Object? raw) =>
-    offlineSafeVoices(raw).where(isEnglish).toList();
+/// not a limit on choice (every real English voice stays, with pitch control).
+/// The novelty voices (Trinoids, Zarvox…) are dropped for the same reason: they
+/// are joke voices, not choices an adult came to the picker for. If Reed ever
+/// ships more UI languages the language filter becomes device-language-driven
+/// rather than hard-coded; until then, English-first.
+List<Voice> offeredVoices(Object? raw) => offlineSafeVoices(
+  raw,
+).where(isEnglish).where((v) => !isNovelty(v)).toList();
