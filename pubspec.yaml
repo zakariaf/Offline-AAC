@@ -83,12 +83,25 @@ dev_dependencies:
 
   drift_dev: ^2.34.4
 
+  flutter_launcher_icons: ^0.14.0
   flutter_test:
     sdk: flutter
 
   # The lint set. The include line in analysis_options.yaml is version-pinned to
   # this major and must move with it.
   very_good_analysis: ^10.3.0
+
+# Launcher-icon generation from the brand mark (design/brand). A one-shot,
+# build-time-only DEV tool — it never ships and does not touch the runtime
+# dependency audit. Regenerate after changing the source:
+#   dart run flutter_launcher_icons
+# The source is a 1024x1024 opaque PNG (no alpha — App Store requires it);
+# remove_alpha_ios is belt-and-braces.
+flutter_launcher_icons:
+  image_path: "design/brand/reed-icon-1024.png"
+  remove_alpha_ios: true
+  ios: true
+  android: true
 
 flutter:
   uses-material-design: true
