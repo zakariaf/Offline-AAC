@@ -72,3 +72,26 @@ List<Voice> offlineSafeVoices(Object? raw) {
       .where(_isOfflineSafe)
       .toList();
 }
+
+/// Whether [v] is an English voice, keyed on the primary language subtag of the
+/// locale — so `en-US`, `en_GB`, `en-AU`, `en-IN`, and bare `en` all pass, and
+/// `fr-FR` / `eng`... do not. Case-insensitive; splits on `-` or `_` because
+/// iOS sends `en-US` and Android has been seen to send `en_US`.
+///
+/// This is a PRODUCT filter (Reed launches English-first), NOT the safety
+/// filter above. Kept separate on purpose: the offline/notInstalled property is
+/// what prevents silence and has one home; language is a preference layered on
+/// top, and conflating them would let a future "add a language" change weaken
+/// the safety check by accident.
+bool isEnglish(Voice v) =>
+    v.locale.split(RegExp('[-_]')).first.toLowerCase() == 'en';
+
+/// The voices Reed actually offers in the picker: offline-safe AND English.
+///
+/// A device — the iOS Simulator especially — reports voices in dozens of
+/// languages the user did not come for; showing only English is decluttering,
+/// not a limit on choice (every English voice stays, with pitch control). If
+/// Reed ever ships more UI languages this becomes device-language-driven rather
+/// than hard-coded; until then, English-first.
+List<Voice> offeredVoices(Object? raw) =>
+    offlineSafeVoices(raw).where(isEnglish).toList();

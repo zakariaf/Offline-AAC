@@ -10,10 +10,10 @@ import 'package:offline_aac/ui/core/tokens.dart';
 import 'package:offline_aac/ui/settings/settings_controller.dart';
 import 'package:offline_aac/ui/strings.dart';
 
-/// The offline-safe voices, already filtered by `offlineSafeVoices` inside the
-/// service. This screen re-filters nothing: a network voice in this list is a
-/// user tapping a tile in a dead zone and getting silence, and that rule has one
-/// tested home.
+/// The voices Reed offers, already filtered by `offeredVoices` inside the
+/// service (offline-safe + English). This screen re-filters nothing: a network
+/// voice in this list is a user tapping a tile in a dead zone and getting
+/// silence, and that rule has one tested home.
 final FutureProvider<List<Voice>> voicesProvider = FutureProvider<List<Voice>>(
   (ref) => ref.watch(speechServiceProvider).voices(),
 );

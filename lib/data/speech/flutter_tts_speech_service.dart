@@ -135,7 +135,11 @@ final class FlutterTtsSpeechService implements SpeechService {
   @override
   Future<List<Voice>> voices() async {
     final Object? raw = await _tts.getVoices;
-    return offlineSafeVoices(raw);
+    // offeredVoices = offlineSafeVoices (the safety filter) + English only.
+    // A device reports voices in dozens of languages; Reed launches
+    // English-first, so the picker shows only English — every English voice,
+    // with pitch control, no hard cap.
+    return offeredVoices(raw);
   }
 
   /// Best-effort. Call after the first frame, from addPostFrameCallback, and

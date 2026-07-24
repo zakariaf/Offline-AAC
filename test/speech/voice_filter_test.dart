@@ -154,4 +154,73 @@ void main() {
       reason: 'the filter let through a voice that will produce silence',
     );
   });
+
+  group('isEnglish keeps the en primary subtag, any region', () {
+    Voice v(String locale) => Voice(
+      name: 'n',
+      locale: locale,
+      networkRequired: false,
+      features: const <String>{},
+    );
+
+    test('accepts en and every en-REGION, case-insensitively', () {
+      for (final loc in <String>[
+        'en',
+        'en-US',
+        'en_GB',
+        'en-AU',
+        'EN-us',
+        'en-IN',
+      ]) {
+        expect(isEnglish(v(loc)), isTrue, reason: '$loc should be English');
+      }
+    });
+
+    test('rejects other languages', () {
+      for (final loc in <String>[
+        'fr-FR',
+        'ru-RU',
+        'zh-CN',
+        'ko-KR',
+        'de-DE',
+        'ar-SA',
+        'eng',
+      ]) {
+        expect(isEnglish(v(loc)), isFalse, reason: '$loc is not English');
+      }
+    });
+  });
+
+  group('offeredVoices = offline-safe AND English', () {
+    test('keeps every English offline voice and drops other languages', () {
+      final raw = <Object?>[
+        androidVoice('en-a', 'en-US'),
+        androidVoice('en-b', 'en-GB'),
+        androidVoice('fr', 'fr-FR'),
+        androidVoice('ru', 'ru-RU'),
+        androidVoice('ko', 'ko-KR'),
+      ];
+      final offered = offeredVoices(raw);
+      expect(offered.map((v) => v.name), <String>['en-a', 'en-b']);
+      expect(offered.every(isEnglish), isTrue);
+    });
+
+    test('the safety filter still applies to English voices', () {
+      final raw = <Object?>[
+        androidVoice('en-net', 'en-US', network: true),
+        androidVoice(
+          'en-half',
+          'en-GB',
+          features: <String>[kFeatureNotInstalled],
+        ),
+        androidVoice('en-ok', 'en-AU'),
+      ];
+      expect(offeredVoices(raw).map((v) => v.name), <String>['en-ok']);
+    });
+
+    test('a null or non-list payload yields an empty list', () {
+      expect(offeredVoices(null), const <Voice>[]);
+      expect(offeredVoices(<String, String>{'not': 'a list'}), isEmpty);
+    });
+  });
 }
