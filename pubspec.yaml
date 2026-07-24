@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # Android versionName / versionCode. Both overridable at build time with
 # --build-name / --build-number.
-version: 0.1.0+1
+version: 0.1.0+2
 
 # A range, never an exact pin. The exact toolchain lives in .fvmrc, which CI
 # reads; the tool `fvm` itself is not required or installed.
