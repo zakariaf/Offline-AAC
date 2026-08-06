@@ -42,7 +42,7 @@ dependencies:
   # flips their ringer switch for a meeting and loses their voice.
   audio_session: ^0.2.4
 
-  drift: ^2.34.2
+  drift: ^2.34.3
 
   # file_selector: the OS document picker for import. NOT file_picker, which is
   # heavier and has historically merged extra Android permissions; file_selector
